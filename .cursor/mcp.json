@@ -1,0 +1,32 @@
+{
+    "mcpServers": {
+        "postgres-self-hosted": {
+            "command": "npx",
+            "args": [
+                "-y",
+                "@modelcontextprotocol/server-postgresql",
+                "postgres://postgres.00000000-0000-0000-0000-000000000000:your-super-secret-and-long-postgres-password@api.citytocitymarket.com:5432/postgres"
+            ]
+        },
+        "supabas-base-live-server": {
+            "command": "npx",
+            "args": [
+                "-y",
+                "@supabase/mcp-server-supabase@latest",
+                "--read-only",
+                "--project-ref=kmuqirkfbrasdjxqxhov"
+            ],
+            "env": {
+                "SUPABASE_ACCESS_TOKEN": "sbp_9e7433e0f23fc64608cdfeca96eaab5ed4455740"
+            }
+        },
+        "supabase-postgres-local-server": {
+            "command": "npx",
+            "args": [
+                "-y",
+                "@modelcontextprotocol/server-supabase",
+                "postgres://postgres:@127.0.0.1:5432/postgres"
+            ]
+        }
+    }
+}
