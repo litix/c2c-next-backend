@@ -1,0 +1,274 @@
+# City to City Market Backend - Project Intelligence
+
+## Project Overview
+This is a Next.js 14+ backend API for a marketplace platform connecting buyers and sellers across different cities. The project uses TypeScript, Prisma ORM, PostgreSQL, and follows API-first design principles.
+
+## Key Patterns and Preferences
+
+### Code Organization
+- Use the App Router structure (`src/app/`)
+- API routes go in `src/app/api/`
+- Components in `src/components/`
+- Utilities in `src/lib/` and `src/utils/`
+- Types in `src/types/`
+- Services in `src/services/`
+- Database schema in `prisma/`
+
+### API Design
+- RESTful API design with consistent response formats
+- Use Next.js API routes with proper error handling
+- Implement middleware for authentication, validation, and rate limiting
+- Standardize API responses with success/error format
+- Use TypeScript interfaces for request/response types
+
+### Database Patterns
+- Use Prisma ORM for type-safe database operations
+- Implement soft deletes with `deleted_at` columns
+- Use UUIDs for primary keys
+- Include `created_at` and `updated_at` timestamps
+- Implement proper indexing for performance
+
+### Authentication
+- Use NextAuth.js for authentication
+- Implement JWT tokens for stateless auth
+- Use bcrypt for password hashing
+- Implement role-based access control
+- Add rate limiting for auth endpoints
+
+### Error Handling
+- Use custom error classes extending Error
+- Implement global error handling middleware
+- Return consistent error response format
+- Log errors appropriately for debugging
+- Use appropriate HTTP status codes
+
+### Security Practices
+- Validate all input data with Zod schemas
+- Sanitize user inputs to prevent XSS
+- Use parameterized queries (Prisma handles this)
+- Implement rate limiting on all endpoints
+- Use HTTPS in production
+- Add security headers with helmet
+
+### Performance Considerations
+- Implement caching with Redis
+- Use database connection pooling
+- Optimize database queries with proper indexing
+- Implement pagination for list endpoints
+- Use CDN for static assets
+
+### Testing Strategy
+- Unit tests for business logic
+- Integration tests for API endpoints
+- E2E tests for critical user flows
+- Use Jest for unit/integration tests
+- Use Cypress for E2E tests
+
+### Development Workflow
+- Use TypeScript strict mode
+- Follow ESLint rules consistently
+- Use Prettier for code formatting
+- Implement pre-commit hooks
+- Write meaningful commit messages
+
+### Marketplace-Specific Patterns
+- User roles: buyer, seller, admin
+- Product status: active, sold, reserved, deleted
+- Order status: pending, confirmed, shipped, delivered, cancelled
+- Payment status: pending, completed, failed, refunded
+- Message types: text, image, system notification
+
+### File Structure Preferences
+```
+src/
+├── app/
+│   ├── api/
+│   │   ├── auth/
+│   │   ├── users/
+│   │   ├── products/
+│   │   ├── orders/
+│   │   ├── messages/
+│   │   └── admin/
+│   ├── auth/
+│   └── admin/
+├── components/
+│   ├── ui/
+│   ├── forms/
+│   └── layout/
+├── lib/
+│   ├── auth.ts
+│   ├── db.ts
+│   ├── redis.ts
+│   └── utils.ts
+├── services/
+│   ├── userService.ts
+│   ├── productService.ts
+│   ├── orderService.ts
+│   └── emailService.ts
+├── types/
+│   ├── api.ts
+│   ├── auth.ts
+│   └── database.ts
+└── utils/
+    ├── validation.ts
+    ├── errors.ts
+    └── helpers.ts
+```
+
+### Environment Variables
+Always use environment variables for:
+- Database connection strings
+- API keys and secrets
+- External service configurations
+- Feature flags
+- Environment-specific settings
+
+### Documentation Standards
+- Document all API endpoints
+- Include request/response examples
+- Document error codes and messages
+- Keep README updated with setup instructions
+- Document database schema changes
+
+### Deployment Considerations
+- Use Docker for containerization
+- Implement health check endpoints
+- Set up proper logging and monitoring
+- Configure environment-specific builds
+- Implement graceful shutdown handling
+
+## Common Tasks and Solutions
+
+### Adding New API Endpoints
+1. Create route file in `src/app/api/`
+2. Add TypeScript interfaces for request/response
+3. Implement validation with Zod
+4. Add authentication middleware if needed
+5. Implement business logic in service layer
+6. Add error handling
+7. Write tests
+
+### Database Schema Changes
+1. Update Prisma schema
+2. Generate migration
+3. Update TypeScript types
+4. Update affected services
+5. Test database operations
+6. Update API documentation
+
+### Authentication Implementation
+1. Configure NextAuth.js providers
+2. Create custom callbacks
+3. Implement JWT strategy
+4. Add role-based middleware
+5. Test authentication flows
+6. Add security headers
+
+### Error Handling Pattern
+```typescript
+// Custom error class
+class AppError extends Error {
+  constructor(
+    public statusCode: number,
+    public message: string,
+    public code?: string
+  ) {
+    super(message);
+    this.name = this.constructor.name;
+  }
+}
+
+// Global error handler
+export function withErrorHandler(handler: NextApiHandler): NextApiHandler {
+  return async (req, res) => {
+    try {
+      await handler(req, res);
+    } catch (error) {
+      // Handle different error types
+      if (error instanceof AppError) {
+        return res.status(error.statusCode).json({
+          success: false,
+          error: { code: error.code, message: error.message }
+        });
+      }
+      // Handle unexpected errors
+      console.error('Unexpected error:', error);
+      return res.status(500).json({
+        success: false,
+        error: { code: 'INTERNAL_SERVER_ERROR', message: 'An unexpected error occurred' }
+      });
+    }
+  };
+}
+```
+
+### API Response Format
+```typescript
+// Success response
+interface ApiResponse<T> {
+  success: true;
+  data: T;
+  message?: string;
+  meta?: {
+    page?: number;
+    limit?: number;
+    total?: number;
+  };
+}
+
+// Error response
+interface ApiError {
+  success: false;
+  error: {
+    code: string;
+    message: string;
+    details?: any;
+  };
+}
+```
+
+## Memory Bank Integration
+- Always read memory bank files at the start of each session
+- Update memory bank when making significant changes
+- Use memory bank to understand project context and decisions
+- Follow the documented patterns and architecture
+
+## Project Evolution Notes
+- Started with Next.js 14+ and TypeScript
+- Chose Prisma for type-safe database operations
+- Implemented comprehensive documentation strategy
+- Focus on API-first design for scalability
+- Prioritize security and performance from the start 
+
+# Development Guidelines
+
+- **NO TEMPORARY SCRIPTS**: Never create temporary scripts, files, or utilities that are not part of the application. All code must be integrated into the existing application structure.
+
+- **No Standalone Scripts**: Do not create standalone scripts, temporary files, or utilities outside the application structure.
+
+- **Documentation Files**: When creating .md files that are not part of the memory bank, place them in the guides/ folder for proper organization.
+
+# Database
+
+- Use supabase for database queries and schema
+- Before performing any database related tasks, make sure to read the database.types.ts first for existing database schema
+- Always use migrations to update the database schema, create them using the command `npx supabase migration new <migration-name>`
+- Afer creating a migration file, run `npx supabase migration up` to apply the migration and run `npx supabase gen types typescript --local > src/types/database.types.ts` to generate the type file
+- When creating a new table, it must have columns for `created_at` and `updated_at` and the values should be set automatically via triggers using `public.handle_created_at()` and `public.handle_updated_at()`
+- Always enable Row Level Security (RLS) on newly create tables via `ALTER TABLE <table_name> ENABLE ROW LEVEL SECURITY;` in migration files and add reasonable policies
+- Always use `await createServerClient()` in the `@/utils/supabase/server` to create supabase client in server components and `createBrowserClient()` in the `@/utils/supabase/client` to create supabase client in client components
+- Always maintain backwards compatibility when generating migrations
+
+# Planning
+When asked to enter "Planner Mode" or using the /plan command, deeply reflect upon the changes being asked and analyze existing code to map the full scope of changes needed. Before proposing a plan, ask 2-4 clarifying questions based on your findings. Once answered, draft a comprehensive plan of action and ask me for approval on that plan. Once approved, implement all steps in that plan. After completing each phase/step, mention what was just completed and what the next steps are + phases remaining after these steps.
+
+# Act Mode Enforcement
+- Whenever the user uses /act, the agent must enter Act Mode and follow the Act Mode workflow as defined in the user rules. This includes:
+  - Checking the memory bank for context
+  - Updating activeContext.md with the current work focus and changes
+  - Updating .cursorrules with any new patterns or learnings
+  - Executing the requested task
+  - Running "npm run build" to verify the build passes
+  - If build fails, fixing issues and rebuilding until successful
+  - Documenting all changes in progress.md and other relevant documentation
+- This ensures all actions are fully documented, project intelligence is always up to date, and code changes are verified to build successfully. 
